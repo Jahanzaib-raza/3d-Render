@@ -2,23 +2,33 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Super Asia Air Purifier — View in AR</title>
-<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4/dist/model-viewer.min.js"></script>
 <style>
-  html,body{margin:0;height:100%;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1c1a17;
+  html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1c1a17;
     background:radial-gradient(120% 90% at 50% 35%,#f4f3f1 0%,#dcdad6 60%,#c2bfba 100%);}
-  model-viewer{width:100%;height:100%;--poster-color:transparent;}
+  canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none}
   header{position:fixed;top:16px;left:0;right:0;text-align:center;z-index:2;pointer-events:none}
   header h1{margin:0;font-size:17px;font-weight:600}
   header p{margin:4px 0 0;font-size:13px;color:#6f6a62}
-  .ar-btn{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);border:0;border-radius:999px;
-    background:#1c1a17;color:#fff;font:600 16px system-ui,sans-serif;padding:16px 28px;box-shadow:0 8px 24px rgba(0,0,0,.25);
-    display:flex;align-items:center;gap:10px;cursor:pointer}
-  .ar-btn svg{width:22px;height:22px}
-  .note{position:absolute;left:0;right:0;bottom:96px;text-align:center;font-size:12.5px;color:#6f6a62;padding:0 20px}
-  #noar{display:none}
-  model-viewer:not([ar-status="not-presenting"]) .note{display:none}
+  .btn{border:0;border-radius:999px;background:#1c1a17;color:#fff;font:600 16px system-ui,sans-serif;padding:16px 28px;
+    box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer}
+  #start{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:2;white-space:nowrap}
+  #msg{position:fixed;left:0;right:0;bottom:96px;text-align:center;font-size:13px;color:#6f6a62;padding:0 20px;z-index:2}
+  .links{position:fixed;top:68px;left:0;right:0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;z-index:2;padding:0 12px}
+  .pill{font:600 13px system-ui,sans-serif;color:#1c1a17;background:rgba(255,255,255,.85);border:1px solid rgba(0,0,0,.12);
+    padding:9px 14px;border-radius:999px;text-decoration:none}
+  #chrome{display:none;background:#1a73e8;color:#fff;border-color:#1a73e8}
+  /* AR overlay */
+  #overlay{display:none;position:fixed;inset:0;pointer-events:none;font-family:system-ui,sans-serif}
+  #overlay.on{display:block}
+  #hint{position:absolute;left:50%;top:max(24px,env(safe-area-inset-top));transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;
+    padding:10px 16px;border-radius:12px;font-size:15px;font-weight:500;text-align:center;max-width:86%}
+  #arbar{position:absolute;left:0;right:0;bottom:max(28px,env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center}
+  #arbar button{pointer-events:auto;border:0;border-radius:999px;padding:13px 20px;font:600 15px system-ui,sans-serif;
+    background:rgba(255,255,255,.92);color:#1c1a17;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+  #arbar #exit{background:#1c1a17;color:#fff}
+  #move{display:none}
 </style>
 </head>
 <body>
@@ -26,41 +36,226 @@
   <h1>Super Asia Air Purifier</h1>
   <p>Champagne Gold · real size 30 × 28 × 61 cm</p>
 </header>
-<model-viewer id="mv" src="SuperAsia_AirPurifier_AR.glb" alt="Super Asia air purifier in champagne gold"
-  ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor"
-  camera-controls touch-action="pan-y" auto-rotate camera-orbit="25deg 78deg 1.6m" camera-target="0m 0.3m 0m"
-  environment-image="neutral" shadow-intensity="1" exposure="1.05">
-  <button slot="ar-button" class="ar-btn">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12"/></svg>
-    View in your room
-  </button>
-  <div class="note">Tap the button, then slowly move your phone over the floor.</div>
-</model-viewer>
-<div class="alt">
+<div class="links">
   <a id="chrome" class="pill" href="intent://jahanzaib-raza.github.io/3d-Render/#Intent;scheme=https;package=com.android.chrome;end">Open in Chrome</a>
-  <a class="pill" href="intent://arvr.google.com/scene-viewer/1.0?file=https%3A%2F%2Fjahanzaib-raza.github.io%2F3d-Render%2FSuperAsia_AirPurifier_AR.glb&mode=ar_only&resizable=false&title=Super%20Asia%20Air%20Purifier#Intent;scheme=https;package=com.google.ar.core;action=android.intent.action.VIEW;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.google.ar.core;end;">AR not starting? Tap here</a>
+  <a id="sv" class="pill" href="#">Use Google AR viewer</a>
 </div>
-<style>
-  .alt{position:fixed;top:72px;left:0;right:0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;z-index:3;padding:0 12px}
-  .pill{font:600 13px system-ui,sans-serif;color:#1c1a17;background:rgba(255,255,255,.85);border:1px solid rgba(0,0,0,.12);
-    padding:9px 14px;border-radius:999px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-  #chrome{display:none;background:#1a73e8;color:#fff;border-color:#1a73e8}
-</style>
-<script>
-  // in-app browsers (camera / Google Lens / social apps) block AR: offer to reopen in Chrome
-  const ua = navigator.userAgent;
-  const inApp = /; wv\)|GSA\/|Lens|FBAN|FBAV|Instagram|Line\//.test(ua) || (/Android/.test(ua) && !/Chrome\/[\d.]+ Mobile/.test(ua));
-  if (/Android/.test(ua) && inApp) document.getElementById('chrome').style.display = 'inline-block';
+<div id="msg">Loading model…</div>
+<button id="start" class="btn" disabled>View in your room</button>
+
+<div id="overlay">
+  <div id="hint">Point at the floor and move your phone slowly</div>
+  <div id="arbar">
+    <button id="move">Move</button>
+    <button id="rotL">⟲</button>
+    <button id="rotR">⟳</button>
+    <button id="exit">Exit</button>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
 </script>
-<div id="st" class="note" style="position:fixed;bottom:150px"></div>
-<div id="noar" class="note" style="position:fixed">AR can't start in this browser. Tap “Open in Chrome” above, or open this page in the Chrome app.</div>
-<script>
-  const mv = document.getElementById('mv');
-  mv.addEventListener('ar-status', e => {
-    const n = document.getElementById('st'); if (!n) return;
-    n.textContent = e.detail.status === 'failed' ? 'AR could not start. Try the “AR not starting? Tap here” button.' : '';
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const GLB = 'SuperAsia_AirPurifier_AR.glb';
+const msg = document.getElementById('msg');
+const startBtn = document.getElementById('start');
+const overlay = document.getElementById('overlay');
+const hint = document.getElementById('hint');
+const moveBtn = document.getElementById('move');
+
+// Google Scene Viewer fallback link (absolute model URL)
+const abs = new URL(GLB, location.href).href;
+document.getElementById('sv').href = 'intent://arvr.google.com/scene-viewer/1.0?file=' + encodeURIComponent(abs) +
+  '&mode=ar_only&resizable=false&title=' + encodeURIComponent('Super Asia Air Purifier') +
+  '#Intent;scheme=https;package=com.google.ar.core;action=android.intent.action.VIEW;end;';
+
+// in-app browsers (camera / Lens) cannot start AR
+const ua = navigator.userAgent;
+if (/Android/.test(ua) && (/; wv\)|GSA\/|FBAN|FBAV|Instagram|Line\//.test(ua))) document.getElementById('chrome').style.display = 'inline-block';
+
+// ---------- renderer / scene
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.xr.enabled = true;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.03).texture;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8070, 0.6));
+const sun = new THREE.DirectionalLight(0xffffff, 1.4);
+sun.position.set(-0.6, 2.0, 0.8);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -0.6, right: 0.6, top: 0.6, bottom: -0.6, near: 0.1, far: 5 });
+sun.shadow.radius = 4;
+scene.add(sun); scene.add(sun.target);
+
+const camera = new THREE.PerspectiveCamera(innerWidth < innerHeight ? 42 : 32, innerWidth / innerHeight, 0.01, 30);
+camera.position.set(0.95, 0.72, 1.75);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0.3, 0);
+controls.enableDamping = true;
+controls.autoRotate = true; controls.autoRotateSpeed = 1.2;
+controls.minDistance = 0.4; controls.maxDistance = 3;
+controls.update();
+
+// holder = the thing we place in the room
+const holder = new THREE.Group();
+scene.add(holder);
+const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2), new THREE.ShadowMaterial({ opacity: 0.3 }));
+shadowPlane.rotation.x = -Math.PI / 2; shadowPlane.receiveShadow = true;
+holder.add(shadowPlane);
+
+// reticle shown on the detected floor
+const reticle = new THREE.Mesh(
+  new THREE.RingGeometry(0.16, 0.2, 48).rotateX(-Math.PI / 2),
+  new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 })
+);
+const dot = new THREE.Mesh(new THREE.CircleGeometry(0.02, 24).rotateX(-Math.PI / 2), reticle.material);
+reticle.add(dot);
+reticle.matrixAutoUpdate = false; reticle.visible = false;
+scene.add(reticle);
+
+new GLTFLoader().load(GLB, g => {
+  g.scene.traverse(o => {
+    if (o.isMesh) {
+      o.castShadow = true;
+      const n = o.material.name || '';
+      if (n.startsWith('Logo') || n.startsWith('Touch')) { o.material.polygonOffset = true; o.material.polygonOffsetFactor = -2; o.material.depthWrite = false; }
+    }
   });
-  mv.addEventListener('load', () => { if (!mv.canActivateAR) { document.getElementById('noar').style.display = 'block'; document.getElementById('chrome').style.display = 'inline-block'; } });
+  holder.add(g.scene);
+  msg.textContent = 'Drag to rotate · pinch to zoom';
+  checkAR();
+}, undefined, e => { msg.textContent = 'Could not load the model.'; console.error(e); });
+
+async function checkAR() {
+  let ok = false;
+  try { ok = navigator.xr && await navigator.xr.isSessionSupported('immersive-ar'); } catch (e) {}
+  if (ok) { startBtn.disabled = false; }
+  else {
+    startBtn.disabled = true;
+    msg.textContent = 'AR is not available in this browser. Open this page in Chrome, or use “Google AR viewer”.';
+    if (/Android/.test(ua)) document.getElementById('chrome').style.display = 'inline-block';
+  }
+}
+
+// ---------- AR session
+let hitSource = null, refSpace = null, placed = false, anchor = null, lastHit = null, yaw = 0;
+const tmpM = new THREE.Matrix4(), tmpP = new THREE.Vector3(), tmpQ = new THREE.Quaternion(), tmpS = new THREE.Vector3();
+
+startBtn.addEventListener('click', async () => {
+  try {
+    const session = await navigator.xr.requestSession('immersive-ar', {
+      requiredFeatures: ['hit-test'],
+      optionalFeatures: ['dom-overlay', 'anchors', 'local-floor'],
+      domOverlay: { root: overlay }
+    });
+    renderer.xr.setReferenceSpaceType('local');
+    await renderer.xr.setSession(session);
+    refSpace = renderer.xr.getReferenceSpace();
+    const viewer = await session.requestReferenceSpace('viewer');
+    hitSource = await session.requestHitTestSource({ space: viewer });
+    overlay.classList.add('on');
+    controls.enabled = false;
+    holder.visible = false; placed = false; anchor = null; yaw = 0;
+    hint.textContent = 'Point at the floor and move your phone slowly';
+    moveBtn.style.display = 'none';
+    session.addEventListener('select', onSelect);
+    session.addEventListener('end', onEnd);
+  } catch (e) {
+    console.error(e);
+    msg.textContent = 'AR could not start (' + (e.message || e.name) + '). Try “Google AR viewer”.';
+  }
+});
+
+// taps on our buttons must not also place the model
+overlay.addEventListener('beforexrselect', e => { if (e.target.tagName === 'BUTTON') e.preventDefault(); });
+
+function onSelect() {
+  if (placed || !reticle.visible) return;
+  reticle.matrix.decompose(tmpP, tmpQ, tmpS);
+  holder.position.copy(tmpP);
+  // face the viewer
+  const cam = renderer.xr.getCamera();
+  const camPos = new THREE.Vector3().setFromMatrixPosition(cam.matrixWorld);
+  yaw = Math.atan2(camPos.x - tmpP.x, camPos.z - tmpP.z);
+  holder.rotation.set(0, yaw, 0);
+  holder.visible = true; placed = true; reticle.visible = false;
+  hint.textContent = 'Placed. Walk around it — tap Move to reposition';
+  moveBtn.style.display = 'inline-block';
+  if (lastHit && lastHit.createAnchor) {
+    lastHit.createAnchor().then(a => { anchor = a; }).catch(() => {});
+  }
+}
+
+moveBtn.addEventListener('click', () => {
+  placed = false; holder.visible = false;
+  if (anchor) { try { anchor.delete(); } catch (e) {} anchor = null; }
+  hint.textContent = 'Point at the floor and tap to place';
+  moveBtn.style.display = 'none';
+});
+document.getElementById('rotL').addEventListener('click', () => { yaw += Math.PI / 8; holder.rotation.y = yaw; });
+document.getElementById('rotR').addEventListener('click', () => { yaw -= Math.PI / 8; holder.rotation.y = yaw; });
+document.getElementById('exit').addEventListener('click', () => renderer.xr.getSession()?.end());
+
+function onEnd() {
+  overlay.classList.remove('on');
+  if (hitSource) { hitSource.cancel(); hitSource = null; }
+  anchor = null; reticle.visible = false;
+  holder.position.set(0, 0, 0); holder.rotation.set(0, 0, 0); holder.visible = true;
+  controls.enabled = true;
+}
+
+window.addEventListener('resize', () => {
+  if (renderer.xr.isPresenting) return;
+  camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 42 : 32; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+renderer.setAnimationLoop((t, frame) => {
+  if (frame && hitSource) {
+    if (!placed) {
+      const hits = frame.getHitTestResults(hitSource);
+      if (hits.length) {
+        const pose = hits[0].getPose(refSpace);
+        if (pose) {
+          reticle.matrix.fromArray(pose.transform.matrix);
+          reticle.visible = true; lastHit = hits[0];
+          hint.textContent = 'Floor found — tap the screen to place';
+        }
+      } else {
+        reticle.visible = false;
+      }
+    } else if (anchor && frame.trackedAnchors && frame.trackedAnchors.has(anchor)) {
+      const ap = frame.getPose(anchor.anchorSpace, refSpace);
+      if (ap) {
+        tmpM.fromArray(ap.transform.matrix); tmpM.decompose(tmpP, tmpQ, tmpS);
+        holder.position.copy(tmpP);
+      }
+    }
+    // keep the shadow light above the product
+    sun.position.set(holder.position.x - 0.6, holder.position.y + 2.0, holder.position.z + 0.8);
+    sun.target.position.copy(holder.position);
+  } else {
+    controls.update();
+  }
+  renderer.render(scene, camera);
+});
 </script>
 </body>
 </html>
