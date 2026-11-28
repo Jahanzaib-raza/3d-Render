@@ -29,6 +29,10 @@
     background:rgba(255,255,255,.92);color:#1c1a17;box-shadow:0 4px 16px rgba(0,0,0,.3)}
   #arbar #exit{background:#1c1a17;color:#fff}
   #move{display:none}
+  #sizebar{position:absolute;left:0;right:0;bottom:calc(max(28px,env(safe-area-inset-bottom)) + 62px);display:none;gap:8px;justify-content:center}
+  #sizebar.on{display:flex}
+  #sizebar button{pointer-events:auto;border:0;border-radius:999px;min-width:48px;padding:11px 16px;font:700 17px system-ui,sans-serif;background:rgba(255,255,255,.92);color:#1c1a17;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+  #sizebar #sizeLbl{font-size:14px;font-weight:600}
 </style>
 </head>
 <body>
@@ -51,6 +55,11 @@
     <button id="rotR">⟳</button>
     <button id="exit">Exit</button>
   </div>
+  <div id="sizebar">
+    <button id="smaller">−</button>
+    <button id="sizeLbl">Real size</button>
+    <button id="bigger">+</button>
+  </div>
 </div>
 
 <script type="importmap">
@@ -64,6 +73,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { XREstimatedLight } from 'three/addons/webxr/XREstimatedLight.js';
 
 const GLB = 'SuperAsia_AirPurifier_AR.glb';
 const msg = document.getElementById('msg');
@@ -135,6 +145,8 @@ new GLTFLoader().load(GLB, g => {
     if (o.isMesh) {
       o.castShadow = true;
       const n = o.material.name || '';
+      if (n.startsWith('Champagne')) o.material.envMapIntensity = 1.4;
+      if (n.startsWith('Polished')) o.material.envMapIntensity = 1.7;
       if (n.startsWith('Logo') || n.startsWith('Touch')) { o.material.polygonOffset = true; o.material.polygonOffsetFactor = -2; o.material.depthWrite = false; }
     }
   });
@@ -162,7 +174,7 @@ startBtn.addEventListener('click', async () => {
   try {
     const session = await navigator.xr.requestSession('immersive-ar', {
       requiredFeatures: ['hit-test'],
-      optionalFeatures: ['dom-overlay', 'anchors', 'local-floor'],
+      optionalFeatures: ['dom-overlay', 'anchors', 'local-floor', 'light-estimation'],
       domOverlay: { root: overlay }
     });
     renderer.xr.setReferenceSpaceType('local');
@@ -172,6 +184,7 @@ startBtn.addEventListener('click', async () => {
     hitSource = await session.requestHitTestSource({ space: viewer });
     overlay.classList.add('on');
     controls.enabled = false;
+    renderer.toneMappingExposure = 1.25;
     holder.visible = false; placed = false; anchor = null; yaw = 0;
     hint.textContent = 'Point at the floor and move your phone slowly';
     moveBtn.style.display = 'none';
@@ -198,6 +211,7 @@ function onSelect() {
   holder.visible = true; placed = true; reticle.visible = false;
   hint.textContent = 'Placed. Walk around it — tap Move to reposition';
   moveBtn.style.display = 'inline-block';
+  document.getElementById('sizebar').classList.add('on');
   if (lastHit && lastHit.createAnchor) {
     lastHit.createAnchor().then(a => { anchor = a; }).catch(() => {});
   }
@@ -208,6 +222,7 @@ moveBtn.addEventListener('click', () => {
   if (anchor) { try { anchor.delete(); } catch (e) {} anchor = null; }
   hint.textContent = 'Point at the floor and tap to place';
   moveBtn.style.display = 'none';
+  document.getElementById('sizebar').classList.remove('on');
 });
 document.getElementById('rotL').addEventListener('click', () => { yaw += Math.PI / 8; holder.rotation.y = yaw; });
 document.getElementById('rotR').addEventListener('click', () => { yaw -= Math.PI / 8; holder.rotation.y = yaw; });
@@ -218,8 +233,35 @@ function onEnd() {
   if (hitSource) { hitSource.cancel(); hitSource = null; }
   anchor = null; reticle.visible = false;
   holder.position.set(0, 0, 0); holder.rotation.set(0, 0, 0); holder.visible = true;
+  setScale(1); document.getElementById('sizebar').classList.remove('on');
+  renderer.toneMappingExposure = 1.0;
   controls.enabled = true;
 }
+
+
+// ---------- size control (100% = real size)
+const SIZES = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3];
+let si = 2;
+function setScale(k) {
+  si = SIZES.indexOf(k) >= 0 ? SIZES.indexOf(k) : 2;
+  holder.scale.setScalar(SIZES[si]);
+  document.getElementById('sizeLbl').textContent = SIZES[si] === 1 ? 'Real size' : Math.round(SIZES[si] * 100) + '%';
+}
+document.getElementById('bigger').addEventListener('click', () => setScale(SIZES[Math.min(si + 1, SIZES.length - 1)]));
+document.getElementById('smaller').addEventListener('click', () => setScale(SIZES[Math.max(si - 1, 0)]));
+document.getElementById('sizeLbl').addEventListener('click', () => setScale(1));
+
+// ---------- match the room's real lighting when the phone supports it
+const xrLight = new XREstimatedLight(renderer);
+const studioEnv = scene.environment;
+xrLight.addEventListener('estimationstart', () => {
+  scene.add(xrLight);
+  if (xrLight.environment) scene.environment = xrLight.environment;
+});
+xrLight.addEventListener('estimationend', () => {
+  scene.remove(xrLight);
+  scene.environment = studioEnv;
+});
 
 window.addEventListener('resize', () => {
   if (renderer.xr.isPresenting) return;
