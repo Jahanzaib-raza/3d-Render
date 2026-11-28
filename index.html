@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Super Asia Air Purifier — View in AR</title>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4/dist/model-viewer.min.js"></script>
+<style>
+  html,body{margin:0;height:100%;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1c1a17;
+    background:radial-gradient(120% 90% at 50% 35%,#f4f3f1 0%,#dcdad6 60%,#c2bfba 100%);}
+  model-viewer{width:100%;height:100%;--poster-color:transparent;}
+  header{position:fixed;top:16px;left:0;right:0;text-align:center;z-index:2;pointer-events:none}
+  header h1{margin:0;font-size:17px;font-weight:600}
+  header p{margin:4px 0 0;font-size:13px;color:#6f6a62}
+  .ar-btn{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);border:0;border-radius:999px;
+    background:#1c1a17;color:#fff;font:600 16px system-ui,sans-serif;padding:16px 28px;box-shadow:0 8px 24px rgba(0,0,0,.25);
+    display:flex;align-items:center;gap:10px;cursor:pointer}
+  .ar-btn svg{width:22px;height:22px}
+  .note{position:absolute;left:0;right:0;bottom:96px;text-align:center;font-size:12.5px;color:#6f6a62;padding:0 20px}
+  #noar{display:none}
+  model-viewer:not([ar-status="not-presenting"]) .note{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Super Asia Air Purifier</h1>
+  <p>Champagne Gold · real size 30 × 28 × 61 cm</p>
+</header>
+<model-viewer id="mv" src="SuperAsia_AirPurifier_AR.glb" alt="Super Asia air purifier in champagne gold"
+  ar ar-modes="scene-viewer webxr quick-look" ar-scale="fixed" ar-placement="floor"
+  camera-controls touch-action="pan-y" auto-rotate camera-orbit="25deg 78deg 1.6m" camera-target="0m 0.3m 0m"
+  environment-image="neutral" shadow-intensity="1" exposure="1.05">
+  <button slot="ar-button" class="ar-btn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12"/></svg>
+    View in your room
+  </button>
+  <div class="note">Tap the button, then slowly move your phone over the floor.</div>
+</model-viewer>
+<div id="noar" class="note" style="position:fixed">AR isn't available in this browser. Open this page in Chrome on an Android phone with Google Play Services for AR.</div>
+<script>
+  const mv = document.getElementById('mv');
+  mv.addEventListener('load', () => { if (!mv.canActivateAR) document.getElementById('noar').style.display = 'block'; });
+</script>
+</body>
+</html>
