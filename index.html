@@ -27,7 +27,7 @@
   <p>Champagne Gold · real size 30 × 28 × 61 cm</p>
 </header>
 <model-viewer id="mv" src="SuperAsia_AirPurifier_AR.glb" alt="Super Asia air purifier in champagne gold"
-  ar ar-modes="scene-viewer webxr quick-look" ar-scale="fixed" ar-placement="floor"
+  ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor"
   camera-controls touch-action="pan-y" auto-rotate camera-orbit="25deg 78deg 1.6m" camera-target="0m 0.3m 0m"
   environment-image="neutral" shadow-intensity="1" exposure="1.05">
   <button slot="ar-button" class="ar-btn">
@@ -52,9 +52,14 @@
   const inApp = /; wv\)|GSA\/|Lens|FBAN|FBAV|Instagram|Line\//.test(ua) || (/Android/.test(ua) && !/Chrome\/[\d.]+ Mobile/.test(ua));
   if (/Android/.test(ua) && inApp) document.getElementById('chrome').style.display = 'inline-block';
 </script>
+<div id="st" class="note" style="position:fixed;bottom:150px"></div>
 <div id="noar" class="note" style="position:fixed">AR can't start in this browser. Tap “Open in Chrome” above, or open this page in the Chrome app.</div>
 <script>
   const mv = document.getElementById('mv');
+  mv.addEventListener('ar-status', e => {
+    const n = document.getElementById('st'); if (!n) return;
+    n.textContent = e.detail.status === 'failed' ? 'AR could not start. Try the “AR not starting? Tap here” button.' : '';
+  });
   mv.addEventListener('load', () => { if (!mv.canActivateAR) { document.getElementById('noar').style.display = 'block'; document.getElementById('chrome').style.display = 'inline-block'; } });
 </script>
 </body>
