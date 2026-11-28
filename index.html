@@ -36,10 +36,26 @@
   </button>
   <div class="note">Tap the button, then slowly move your phone over the floor.</div>
 </model-viewer>
-<div id="noar" class="note" style="position:fixed">AR isn't available in this browser. Open this page in Chrome on an Android phone with Google Play Services for AR.</div>
+<div class="alt">
+  <a id="chrome" class="pill" href="intent://jahanzaib-raza.github.io/3d-Render/#Intent;scheme=https;package=com.android.chrome;end">Open in Chrome</a>
+  <a class="pill" href="intent://arvr.google.com/scene-viewer/1.0?file=https%3A%2F%2Fjahanzaib-raza.github.io%2F3d-Render%2FSuperAsia_AirPurifier_AR.glb&mode=ar_only&resizable=false&title=Super%20Asia%20Air%20Purifier#Intent;scheme=https;package=com.google.ar.core;action=android.intent.action.VIEW;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.google.ar.core;end;">AR not starting? Tap here</a>
+</div>
+<style>
+  .alt{position:fixed;top:72px;left:0;right:0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;z-index:3;padding:0 12px}
+  .pill{font:600 13px system-ui,sans-serif;color:#1c1a17;background:rgba(255,255,255,.85);border:1px solid rgba(0,0,0,.12);
+    padding:9px 14px;border-radius:999px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+  #chrome{display:none;background:#1a73e8;color:#fff;border-color:#1a73e8}
+</style>
+<script>
+  // in-app browsers (camera / Google Lens / social apps) block AR: offer to reopen in Chrome
+  const ua = navigator.userAgent;
+  const inApp = /; wv\)|GSA\/|Lens|FBAN|FBAV|Instagram|Line\//.test(ua) || (/Android/.test(ua) && !/Chrome\/[\d.]+ Mobile/.test(ua));
+  if (/Android/.test(ua) && inApp) document.getElementById('chrome').style.display = 'inline-block';
+</script>
+<div id="noar" class="note" style="position:fixed">AR can't start in this browser. Tap “Open in Chrome” above, or open this page in the Chrome app.</div>
 <script>
   const mv = document.getElementById('mv');
-  mv.addEventListener('load', () => { if (!mv.canActivateAR) document.getElementById('noar').style.display = 'block'; });
+  mv.addEventListener('load', () => { if (!mv.canActivateAR) { document.getElementById('noar').style.display = 'block'; document.getElementById('chrome').style.display = 'inline-block'; } });
 </script>
 </body>
 </html>
